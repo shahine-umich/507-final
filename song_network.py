@@ -6,6 +6,36 @@ from math import sqrt
 from data_loader import AUDIO_FEATURE_COLUMNS
 
 
+class SimilarityScorer:
+    """Score how similar two Spotify songs are based on numeric audio features."""
+
+    def __init__(self, feature_columns=None):
+        """Create a scorer using the selected Spotify audio feature columns."""
+        self.feature_columns = feature_columns or AUDIO_FEATURE_COLUMNS
+
+    def feature_distance(self, track_one, track_two):
+        """Calculate normalized Euclidean distance between two songs."""
+        differences = []
+        for column in self.feature_columns:
+            value_one = self.normalized_feature(track_one, column)
+            value_two = self.normalized_feature(track_two, column)
+            differences.append((value_one - value_two) ** 2)
+
+        popularity_difference = (
+            (track_one["popularity"] - track_two["popularity"]) / 100
+        ) ** 2
+        differences.append(popularity_difference)
+        return sqrt(sum(differences))
+
+    @staticmethod
+    def normalized_feature(track, column):
+        """Normalize one feature value before distance calculations."""
+        value = float(track.get(column, 0.0))
+        if column == "tempo":
+            return min(value, 250.0) / 250.0
+        return value
+
+
 class SongSimilarityNetwork:
     """Represent songs as nodes connected by similar genre, popularity, and sound."""
 
@@ -16,6 +46,7 @@ class SongSimilarityNetwork:
         feature_tolerance=0.55,
         max_neighbors=6,
         comparison_window=80,
+        scorer=None,
     ):
         """Build a song similarity network from cleaned track dictionaries."""
         self.tracks = []
@@ -25,6 +56,7 @@ class SongSimilarityNetwork:
         self.feature_tolerance = feature_tolerance
         self.max_neighbors = max_neighbors
         self.comparison_window = comparison_window
+        self.scorer = scorer or SimilarityScorer()
         self._build(tracks)
 
     def _build(self, tracks):
@@ -61,7 +93,7 @@ class SongSimilarityNetwork:
                 if popularity_gap > self.popularity_tolerance:
                     break
 
-                distance = self._feature_distance(track, candidate)
+                distance = self.scorer.feature_distance(track, candidate)
                 if distance <= self.feature_tolerance:
                     candidates.append((distance, candidate))
 
@@ -141,28 +173,6 @@ class SongSimilarityNetwork:
             "edges": edge_count,
             "connected_songs": connected_nodes,
         }
-
-    def _feature_distance(self, track_one, track_two):
-        """Calculate normalized Euclidean distance between two songs."""
-        differences = []
-        for column in AUDIO_FEATURE_COLUMNS:
-            value_one = self._normalized_feature(track_one, column)
-            value_two = self._normalized_feature(track_two, column)
-            differences.append((value_one - value_two) ** 2)
-
-        popularity_difference = (
-            (track_one["popularity"] - track_two["popularity"]) / 100
-        ) ** 2
-        differences.append(popularity_difference)
-        return sqrt(sum(differences))
-
-    @staticmethod
-    def _normalized_feature(track, column):
-        """Normalize one feature value before distance calculations."""
-        value = float(track.get(column, 0.0))
-        if column == "tempo":
-            return min(value, 250.0) / 250.0
-        return value
 
     @staticmethod
     def _make_node_id(track, index):

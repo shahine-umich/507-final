@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from data_loader import clean_artists, filter_tracks, load_tracks
-from song_network import SongSimilarityNetwork
+from song_network import SimilarityScorer, SongSimilarityNetwork
 
 
 def test_clean_artists_splits_strips_and_normalizes_names():
@@ -107,6 +107,13 @@ def test_song_similarity_network_connects_similar_songs():
     assert song_b in network.get_neighbors(song_a)
     assert song_c not in network.get_neighbors(song_a)
     assert network.shortest_path(song_a, song_b) == [song_a, song_b]
+
+
+def test_similarity_scorer_normalizes_tempo():
+    """Similarity scorer should normalize tempo so it fits with 0-to-1 features."""
+    track = {"tempo": 125.0}
+
+    assert SimilarityScorer.normalized_feature(track, "tempo") == 0.5
 
 
 def test_song_similarity_shortest_path_uses_bfs():

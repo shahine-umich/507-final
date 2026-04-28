@@ -103,7 +103,7 @@ The command-line interface includes the same main project features:
 - `main.py`: CLI entry point
 - `cli.py`: command-line menu
 - `data_loader.py`: KaggleHub download, CSV loading, cleaning, filtering
-- `song_network.py`: song similarity graph and BFS logic
+- `song_network.py`: song similarity graph, audio similarity scoring, and BFS logic
 - `test_project.py`: pytest test suite
 - `requirements.txt`: required packages
 
