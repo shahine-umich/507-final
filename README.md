@@ -1,9 +1,7 @@
 # Spotify Song Similarity Network
 
 Note: In my original writeup, I planned to do an NBA-related project. I switched
-to this Spotify network project because it felt new, interesting, and better
-suited for exploring graph-based relationships.
-
+to this Spotify network project because it felt new and interesting.
 ## Project Overview
 
 This project builds a graph-based recommendation system using the Kaggle
